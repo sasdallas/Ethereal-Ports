@@ -1,0 +1,81 @@
+diff -Naur old_extract/e2fsprogs-1.47.0/config/config.sub new_workspace/e2fsprogs-1.47.0/config/config.sub
+--- a/config/config.sub	2023-02-06 21:31:53.000000000 -0600
++++ b/config/config.sub	2026-06-30 18:48:50.543288627 -0500
+@@ -1740,7 +1740,7 @@
+ 	     | clix* | riscos* | uniplus* | iris* | isc* | rtu* | xenix* \
+ 	     | mirbsd* | netbsd* | dicos* | openedition* | ose* \
+ 	     | bitrig* | openbsd* | secbsd* | solidbsd* | libertybsd* | os108* \
+-	     | ekkobsd* | freebsd* | riscix* | lynxos* | os400* \
++	     | ekkobsd* | freebsd* | ethereal* | riscix* | lynxos* | os400* \
+ 	     | bosx* | nextstep* | cxux* | aout* | elf* | oabi* \
+ 	     | ptx* | coff* | ecoff* | winnt* | domain* | vsta* \
+ 	     | udi* | lites* | ieee* | go32* | aux* | hcos* \
+diff -Naur old_extract/e2fsprogs-1.47.0/lib/blkid/devname.c new_workspace/e2fsprogs-1.47.0/lib/blkid/devname.c
+--- a/lib/blkid/devname.c	2023-02-06 21:31:53.000000000 -0600
++++ b/lib/blkid/devname.c	2026-10-04 14:27:22.687529582 -0500
+@@ -43,6 +43,13 @@
+ 
+ #include "blkidP.h"
+ 
++#ifdef __ETHEREAL__
++#include <bits/sysmacros.h>
++#define major(dev) __mlibc_dev_major(dev)
++#define minor(dev) __mlibc_dev_minor(dev)
++#define makedev(major, minor) __mlibc_dev_makedev(major, minor)
++#endif
++
+ /*
+  * Find a dev struct in the cache by device name, if available.
+  *
+diff -Naur old_extract/e2fsprogs-1.47.0/lib/ext2fs/flushb.c new_workspace/e2fsprogs-1.47.0/lib/ext2fs/flushb.c
+--- a/lib/ext2fs/flushb.c	2023-02-06 21:31:53.000000000 -0600
++++ b/lib/ext2fs/flushb.c	2026-10-04 14:29:09.606403424 -0500
+@@ -29,6 +29,8 @@
+ #include "ext2_fs.h"
+ #include "ext2fs.h"
+ 
++
++
+ /*
+  * For Linux, define BLKFLSBUF and FDFLUSH if necessary, since
+  * not all portable header file does so for us.  This really should be
+@@ -38,12 +40,14 @@
+  */
+ #ifdef __linux__
+ #ifndef BLKFLSBUF
+-#define BLKFLSBUF	_IO(0x12,97)	/* flush buffer cache */
++//#define BLKFLSBUF	_IO(0x12,97)	/* flush buffer cache */
+ #endif
+ #ifndef FDFLUSH
+-#define FDFLUSH		_IO(2,0x4b)	/* flush floppy disk */
++//#define FDFLUSH		_IO(2,0x4b)	/* flush floppy disk */
+ #endif
+ #endif
++#define BLKFSBUF 0x6968
++#define FDFLUSH 0x6969
+ 
+ /*
+  * This function will sync a device/file, and optionally attempt to
+@@ -66,7 +70,7 @@
+ 	if (flushb) {
+ 		errcode_t	retval = 0;
+ 
+-#ifdef BLKFLSBUF
++#if defined(BLKFLSBUF) && !defined(__ETHEREAL__)
+ 		if (ioctl (fd, BLKFLSBUF, 0) == 0)
+ 			return 0;
+ 		retval = errno;
+diff -Naur old_extract/e2fsprogs-1.47.0/lib/ext2fs/unix_io.c new_workspace/e2fsprogs-1.47.0/lib/ext2fs/unix_io.c
+--- a/lib/ext2fs/unix_io.c	2023-02-06 21:31:53.000000000 -0600
++++ b/lib/ext2fs/unix_io.c	2026-10-04 14:29:29.037220324 -0500
+@@ -75,6 +75,10 @@
+ #define BLKROGET   _IO(0x12, 94) /* Get read-only status (0 = read_write).  */
+ #endif
+ 
++#ifdef __ETHEREAL__
++#undef BLKROGET
++#endif
++
+ #undef ALIGN_DEBUG
+ 
+ #include "ext2_fs.h"
