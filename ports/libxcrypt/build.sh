@@ -6,5 +6,5 @@ TARBALL_URL="https://github.com/besser82/libxcrypt/releases/download/v$VERSION/l
 DEPENDS=("libgpg-error" "libiconv" "libintl")
 
 configure() {
-    ./configure --prefix=$PREFIX --host=TRIPLET --enable-obsolete-api=yes --disable-xcrypt-compat-files
+    ./configure --prefix=$PREFIX --host=$TRIPLET --enable-obsolete-api=yes --disable-xcrypt-compat-files
 }
