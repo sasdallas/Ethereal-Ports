@@ -1,0 +1,31 @@
+diff -Naur old_extract/util-linux-2.41.1/configure.ac new_workspace/util-linux-2.41.1/configure.ac
+--- a/configure.ac	2025-06-24 02:55:28.000000000 -0500
++++ b/configure.ac	2026-11-20 16:34:35.158448446 -0600
+@@ -3110,7 +3110,6 @@
+ libsmartcols/docs/Makefile
+ libsmartcols/docs/version.xml
+ libsmartcols/src/libsmartcols.h
+-po/Makefile.in
+ ])
+ 
+ AC_OUTPUT
+diff -Naur old_extract/util-linux-2.41.1/Makefile.am new_workspace/util-linux-2.41.1/Makefile.am
+--- a/Makefile.am	2025-06-24 02:55:28.000000000 -0500
++++ b/Makefile.am	2026-11-20 16:34:29.045467450 -0600
+@@ -84,7 +84,7 @@
+ CLEANFILES =
+ DISTCLEANFILES =
+ 
+-SUBDIRS = po
++SUBDIRS = #po
+ 
+ RCS_FIND_IGNORE = \( -name SCCS -o -name BitKeeper -o -name .svn -o \
+ 		-name CVS -o -name .pc -o -name .hg -o -name .git \) -prune -o
+@@ -120,7 +120,6 @@
+ include pam_lastlog2/Makemodule.am
+ include bash-completion/Makemodule.am
+ include man-common/Makemodule.am
+-include po-man/Makemodule.am
+ 
+ include Documentation/Makemodule.am
+ include tests/Makemodule.am
