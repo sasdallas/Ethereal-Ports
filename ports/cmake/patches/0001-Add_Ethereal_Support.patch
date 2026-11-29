@@ -1,0 +1,75 @@
+diff -Naur old_extract/cmake-3.26.6/Source/cmArchiveWrite.cxx new_workspace/cmake-3.26.6/Source/cmArchiveWrite.cxx
+--- a/Source/cmArchiveWrite.cxx	2023-11-27 12:48:12.000000000 -0600
++++ b/Source/cmArchiveWrite.cxx	2026-07-24 17:54:20.283609414 -0500
+@@ -26,6 +26,14 @@
+ #include "cmStringAlgorithms.h"
+ #include "cmSystemTools.h"
+ 
++
++/* I hate mlibc */
++#ifdef __ETHEREAL__
++extern "C" __attribute__((visibility("default"))) int get_nprocs() {
++  return sysconf(_SC_NPROCESSORS_ONLN);
++}
++#endif
++
+ #ifndef __LA_SSIZE_T
+ #  define __LA_SSIZE_T la_ssize_t
+ #endif
+@@ -86,6 +94,7 @@
+   }
+ };
+ 
++
+ cmArchiveWrite::cmArchiveWrite(std::ostream& os, Compress c,
+                                std::string const& format, int compressionLevel,
+                                int numThreads)
+@@ -101,8 +110,13 @@
+     int upperLimit = (numThreads == 0) ? std::numeric_limits<int>::max()
+                                        : std::abs(numThreads);
+ 
++#ifndef __ETHEREAL__
+     numThreads =
+       cm::clamp<int>(std::thread::hardware_concurrency(), 1, upperLimit);
++#else
++    numThreads =
++      cm::clamp<int>(sysconf(_SC_NPROCESSORS_ONLN), 1, upperLimit);
++#endif
+   }
+ 
+   std::string sNumThreads = std::to_string(numThreads);
+diff -Naur old_extract/cmake-3.26.6/Source/kwsys/ProcessUNIX.c new_workspace/cmake-3.26.6/Source/kwsys/ProcessUNIX.c
+--- a/Source/kwsys/ProcessUNIX.c	2023-11-27 12:48:12.000000000 -0600
++++ b/Source/kwsys/ProcessUNIX.c	2025-10-07 19:38:10.432752181 -0500
+@@ -115,7 +115,7 @@
+ #endif
+ 
+ /* Some platforms do not have siginfo on their signal handlers.  */
+-#if defined(SA_SIGINFO) && !defined(__BEOS__)
++#if defined(SA_SIGINFO) && !defined(__BEOS__) && !defined(__ETHEREAL__)
+ #  define KWSYSPE_USE_SIGINFO 1
+ #endif
+ 
+diff -Naur old_extract/cmake-3.26.6/Source/Modules/CMakeBuildUtilities.cmake new_workspace/cmake-3.26.6/Source/Modules/CMakeBuildUtilities.cmake
+--- a/Source/Modules/CMakeBuildUtilities.cmake	2023-11-27 12:48:12.000000000 -0600
++++ b/Source/Modules/CMakeBuildUtilities.cmake	2025-10-26 16:52:40.891790198 -0500
+@@ -335,7 +335,7 @@
+   endif()
+ else()
+   add_subdirectory(Utilities/cmlibuv)
+-  add_library(LibUV::LibUV ALIAS cmlibuv)
++  add_library(LibUV::LibUV ALIAS )
+   CMAKE_SET_TARGET_FOLDER(cmlibuv "Utilities/3rdParty")
+ endif()
+ 
+diff -Naur old_extract/cmake-3.26.6/Utilities/cmcurl/lib/if2ip.c new_workspace/cmake-3.26.6/Utilities/cmcurl/lib/if2ip.c
+--- a/Utilities/cmcurl/lib/if2ip.c	2023-11-27 12:48:12.000000000 -0600
++++ b/Utilities/cmcurl/lib/if2ip.c	2026-07-24 17:47:48.406434377 -0500
+@@ -31,6 +31,7 @@
+ #  include <arpa/inet.h>
+ #endif
+ #ifdef HAVE_NET_IF_H
++# define _DEFAULT_SOURCE
+ #  include <net/if.h>
+ #endif
+ #ifdef HAVE_SYS_IOCTL_H
