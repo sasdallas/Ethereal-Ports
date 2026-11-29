@@ -3,7 +3,7 @@
 NAME="pango"
 VERSION="1.56.4"
 TARBALL_URL="https://download.gnome.org/sources/pango/${VERSION%.*}/pango-$VERSION.tar.xz"
-DEPENDS=("fontconfig" "cairo" "xorg-libraries" "fribidi" "glib")
+DEPENDS=("fontconfig" "cairo" "xorg-libraries" "fribidi" "glib" "harfbuzz")
 
 configure() {
     mkdir build-pango || true
